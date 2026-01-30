@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart Agri-Connect | Signup & Login</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6') no-repeat center center/cover;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container {
+      background: rgba(255,255,255,0.95);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+    h1 { color:#1b4332; margin-bottom:6px; font-size:22px; }
+    h2 { color:#2d6a4f; margin-bottom:18px; }
+    input { width:100%; padding:12px; margin:8px 0; border:1px solid #ccc; border-radius:8px; font-size:14px; box-sizing:border-box; }
+    .btn {
+      width:100%; padding:12px; border:none; border-radius:8px; font-size:15px; cursor:pointer;
+      background:#2d6a4f; color:white; margin-top:10px;
+    }
+    .btn:hover { background:#1b4332; }
+    .switch { margin-top:14px; font-size:14px;}
+    .switch a { color:#2d6a4f; cursor:pointer; text-decoration:none; font-weight:600; }
+    .error { color:#c1121f; font-size:13px; margin-top:6px; }
+    .success { color:green; font-size:13px; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Signup -->
+    <div id="signupBlock">
+      <h1> Welcome to Smart Agri Connect</h1>
+      <h2>Signup</h2>
+      <input id="signupName" type="text" placeholder="Full name" />
+      <input id="signupEmail" type="email" placeholder="Email" />
+      <input id="signupPassword" type="password" placeholder="Password (min 6 chars)" />
+      <input id="signupConfirm" type="password" placeholder="Confirm password" />
+      <div id="signupMsg" class=""></div>
+      <button id="signupBtn" class="btn">Signup</button>
+      <div class="switch">Already have an account? <a id="showLogin">Login</a></div>
+    </div>
+
+    <!-- Login -->
+    <div id="loginBlock" style="display:none;">
+      <h2>Login</h2>
+      <input id="loginEmail" type="email" placeholder="Email" />
+      <input id="loginPassword" type="password" placeholder="Password" />
+      <div id="loginMsg" class="error"></div>
+      <button id="loginBtn" class="btn">Login</button>
+      <div class="switch">Don't have an account? <a id="showSignup">Signup</a></div>
+    </div>
+  </div>
+
+  <script>
+    // --- Safe redirect on load: only redirect when (a) loggedInUser exists AND (b) user actually exists in "users" list.
+    document.addEventListener('DOMContentLoaded', () => {
+      const loggedIn = localStorage.getItem('loggedInUser');
+      if (loggedIn) {
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const found = users.find(u => u.email === loggedIn);
+        if (found) {
+          // valid logged-in user — go to main site
+          window.location.href = 'index.html';
+          return;
+        } else {
+          // stale value — remove it and continue to auth page
+          localStorage.removeItem('loggedInUser');
+          console.log('Removed stale loggedInUser from localStorage.');
+        }
+      }
+    });
+
+    // UI toggles
+    const signupBlock = document.getElementById('signupBlock');
+    const loginBlock = document.getElementById('loginBlock');
+    document.getElementById('showLogin').addEventListener('click', () => {
+      signupBlock.style.display = 'none';
+      loginBlock.style.display = 'block';
+      clearMessages();
+    });
+    document.getElementById('showSignup').addEventListener('click', () => {
+      loginBlock.style.display = 'none';
+      signupBlock.style.display = 'block';
+      clearMessages();
+    });
+
+    // Helpers
+    function clearMessages() {
+      const s = document.getElementById('signupMsg');
+      const l = document.getElementById('loginMsg');
+      s.textContent = ''; s.className = '';
+      l.textContent = ''; l.className = 'error';
+    }
+
+    // --- Signup logic (stores array of users)
+    document.getElementById('signupBtn').addEventListener('click', () => {
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+      const password = document.getElementById('signupPassword').value;
+      const confirm = document.getElementById('signupConfirm').value;
+      const msg = document.getElementById('signupMsg');
+
+      msg.textContent = ''; msg.className = '';
+
+      if (name.length < 3) { msg.textContent = 'Name must be at least 3 characters.'; msg.className = 'error'; return; }
+      if (!/^[^@]+@[^@]+\.[^@]+$/.test(email)) { msg.textContent = 'Enter a valid email.'; msg.className = 'error'; return; }
+      if (password.length < 6) { msg.textContent = 'Password must be at least 6 characters.'; msg.className = 'error'; return; }
+      if (password !== confirm) { msg.textContent = 'Passwords do not match.'; msg.className = 'error'; return; }
+
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      const exists = users.some(u => u.email === email);
+      if (exists) { msg.textContent = 'An account with this email already exists. Use login.'; msg.className = 'error'; return; }
+
+      users.push({ name, email, password });
+      localStorage.setItem('users', JSON.stringify(users));
+
+      msg.textContent = '✅ Signup successful. Redirecting to Login...';
+      msg.className = 'success';
+      setTimeout(() => {
+        signupBlock.style.display = 'none';
+        loginBlock.style.display = 'block';
+        msg.textContent = '';
+      }, 1100);
+    });
+
+    // --- Login logic
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const msg = document.getElementById('loginMsg');
+      msg.textContent = ''; msg.className = 'error';
+
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      if (users.length === 0) { msg.textContent = 'No account found. Please signup first.'; return; }
+
+      const user = users.find(u => u.email === email && u.password === password);
+      if (!user) {
+        msg.textContent = 'Invalid email or password.';
+        return;
+      }
+
+      // success
+      localStorage.setItem('loggedInUser', user.email); // persistent login
+      // optional: store current user name for quick access
+      localStorage.setItem('currentUserName', user.name);
+
+      // redirect to main website
+      window.location.href = 'index.html';
+    });
+
+    // OPTIONAL: Shortcut for testing only (remove before production)
+    // console.log('Users in storage:', JSON.parse(localStorage.getItem('users') || '[]'));
+  </script>
+</body>
+</html>

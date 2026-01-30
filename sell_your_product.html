@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell Your Products</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f9f2;
+      padding: 20px;
+    }
+    .form-container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .form-container h2 {
+      text-align: center;
+      color: #2d6a4f;
+      margin-bottom: 20px;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin: 10px 0 5px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+    button {
+      width: 100%;
+      background: #2d6a4f;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1b4332;
+    }
+    .success-message {
+      display: none;
+      text-align: center;
+      color: green;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+    .error-message {
+      color: red;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Sell Your Product</h2>
+    <form id="productForm">
+      <label for="name">Product Name</label>
+      <input type="text" id="name" required>
+
+      <label for="photo">Product Photo</label>
+      <input type="file" id="photo" accept="image/*" required>
+
+      <label for="quantity">Quantity</label>
+      <input type="number" id="quantity" placeholder="Available stock" required>
+
+      <label for="price">Price (per unit/kg)</label>
+      <input type="number" id="price" placeholder="Enter price" required>
+
+      <label for="contact">Contact Number</label>
+      <input type="text" id="contact" placeholder="10-digit phone number" required>
+      <div id="contactError" class="error-message"></div>
+
+      <label for="place">Place</label>
+      <input type="text" id="place" placeholder="Enter location" required>
+
+      <button type="submit">Submit Product</button>
+    </form>
+    <div class="success-message" id="successMessage">
+      ✅ Product added successfully!
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("productForm");
+    const contactInput = document.getElementById("contact");
+    const contactError = document.getElementById("contactError");
+    const successMessage = document.getElementById("successMessage");
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const phonePattern = /^[0-9]{10}$/;
+      if (!phonePattern.test(contactInput.value)) {
+        contactError.textContent = "❌ Enter a valid 10-digit phone number.";
+        return;
+      } else {
+        contactError.textContent = "";
+      }
+
+      const name = document.getElementById("name").value;
+      const photoInput = document.getElementById("photo");
+      const quantity = document.getElementById("quantity").value;
+      const price = document.getElementById("price").value;
+      const contact = document.getElementById("contact").value;
+      const place = document.getElementById("place").value;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const photo = e.target.result;
+
+        let products = JSON.parse(localStorage.getItem("products")) || [];
+        products.push({ name, photo, quantity, price, contact, place });
+        localStorage.setItem("products", JSON.stringify(products));
+
+        successMessage.style.display = "block";
+        form.reset();
+        setTimeout(() => successMessage.style.display = "none", 2000);
+      };
+
+      if (photoInput.files.length > 0) {
+        reader.readAsDataURL(photoInput.files[0]);
+      }
+    });
+  </script>
+</body>
+</html>

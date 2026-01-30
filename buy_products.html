@@ -1,0 +1,76 @@
+\<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buy Products</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f9f2; padding: 20px; }
+    h2 { text-align: center; color: #2d6a4f; }
+    #searchBar {
+      width: 100%; padding: 10px; margin: 20px 0;
+      border: 1px solid #ccc; border-radius: 6px;
+    }
+    .product {
+      display: flex; align-items: center;
+      background: #fff; padding: 15px; margin: 10px 0;
+      border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .product img {
+      width: 100px; height: 100px; object-fit: cover;
+      border-radius: 8px; margin-right: 20px;
+    }
+    .details { flex: 1; }
+    .details h3 { margin: 0; color: #2d6a4f; }
+    .details p { margin: 5px 0; }
+  </style>
+</head>
+<body>
+  <h2>Available Products</h2>
+  <input type="text" id="searchBar" placeholder="🔍 Search products...">
+
+  <div id="productList"></div>
+
+  <script>
+    const products = JSON.parse(localStorage.getItem("products")) || [];
+    const productList = document.getElementById("productList");
+    const searchBar = document.getElementById("searchBar");
+
+    function displayProducts(items) {
+      productList.innerHTML = "";
+      if (items.length === 0) {
+        productList.innerHTML = "<p>No products available.</p>";
+        return;
+      }
+      items.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `
+          <img src="${p.photo}" alt="${p.name}">
+          <div class="details">
+            <h3>${p.name}</h3>
+            <p><strong>Quantity:</strong> ${p.quantity}</p>
+            <p><strong>Price:</strong> ₹${p.price}</p>
+            <p><strong>Contact:</strong> ${p.contact}</p>
+            <p><strong>Place:</strong> ${p.place}</p>
+          </div>
+        `;
+        productList.appendChild(div);
+      });
+    }
+
+    // Initial load
+    displayProducts(products);
+
+    // Search
+    searchBar.addEventListener("input", function() {
+      const keyword = searchBar.value.toLowerCase();
+      const filtered = products.filter(p => 
+        p.name.toLowerCase().includes(keyword) ||
+        p.place.toLowerCase().includes(keyword)
+      );
+      displayProducts(filtered);
+    });
+  </script>
+</body>
+</html>
